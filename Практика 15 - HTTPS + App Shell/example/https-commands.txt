@@ -1,0 +1,4 @@
+mkcert -install
+mkcert localhost 127.0.0.1 ::1
+http-server --ssl --cert localhost.pem --key localhost-key.pem -p 3000
+

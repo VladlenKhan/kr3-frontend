@@ -1,0 +1,17 @@
+{
+  "name": "sneaker-store-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Итоговый PWA-проект магазина кроссовок по практикам 13-18.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "web-push": "^3.6.7"
+  }
+}
+

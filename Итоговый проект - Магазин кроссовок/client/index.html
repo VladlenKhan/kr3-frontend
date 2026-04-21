@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#121417">
+    <meta
+      name="description"
+      content="Sneaker Store — PWA-магазин кроссовок с офлайн-режимом, push-уведомлениями и живыми обновлениями."
+    >
+    <title>Sneaker Store</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="noise"></div>
+    <div id="network-banner" class="network-banner" hidden></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a href="#top" class="brand-mark">
+          <span class="brand-mark__square">SS</span>
+          <span>
+            <strong>Sneaker Store</strong>
+            <small>PWA shop</small>
+          </span>
+        </a>
+
+        <nav class="topbar-nav">
+          <a href="#catalog">Каталог</a>
+          <a href="#reminders">Релизы</a>
+          <a href="#live">Live</a>
+        </nav>
+
+        <button id="cart-toggle" class="ghost-button" type="button">
+          Корзина
+          <span id="cart-count" class="pill">0</span>
+        </button>
+      </header>
+
+      <main class="layout" id="top">
+        <section class="hero card">
+          <div class="hero-copy">
+            <p class="eyebrow">Практики 13-18</p>
+            <h1>Магазин кроссовок с офлайн-режимом, PWA и push-уведомлениями.</h1>
+            <p class="hero-text">
+              Проект объединяет Service Worker, Web App Manifest, HTTPS, App Shell,
+              WebSocket и push-уведомления в одном runnable-приложении.
+            </p>
+
+            <div class="hero-actions">
+              <button id="push-toggle" class="primary-button" type="button">
+                Подписаться на push
+              </button>
+              <button id="demo-restock" class="secondary-button" type="button">
+                Симулировать restock
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="stat-grid">
+              <article class="stat-card">
+                <span>Моделей</span>
+                <strong id="stat-total">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>В наличии</span>
+                <strong id="stat-stock">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>В корзине</span>
+                <strong id="stat-cart">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>Ближайший релиз</span>
+                <strong id="stat-release">—</strong>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="toolbar card" id="catalog">
+          <div class="toolbar-group">
+            <label class="field">
+              <span>Поиск</span>
+              <input id="search-input" type="search" placeholder="Например, Nike или Campus">
+            </label>
+          </div>
+
+          <div class="toolbar-group toolbar-group--compact">
+            <label class="field">
+              <span>Бренд</span>
+              <select id="brand-filter">
+                <option value="all">Все</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Наличие</span>
+              <select id="stock-filter">
+                <option value="all">Все</option>
+                <option value="in-stock">Есть в наличии</option>
+                <option value="low-stock">Заканчиваются</option>
+                <option value="drop-soon">Скоро релиз</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <section class="catalog-panel card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Каталог</p>
+                <h2>Актуальные модели</h2>
+              </div>
+              <p class="section-note">Живые обновления приходят через Socket.IO.</p>
+            </div>
+
+            <div id="product-grid" class="product-grid" aria-live="polite">
+              <article class="product-skeleton"></article>
+              <article class="product-skeleton"></article>
+              <article class="product-skeleton"></article>
+            </div>
+          </section>
+
+          <aside class="side-column">
+            <section class="card panel" id="reminders">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Push</p>
+                  <h2>Напоминание о релизе</h2>
+                </div>
+              </div>
+
+              <form id="reminder-form" class="stack-form">
+                <label class="field">
+                  <span>Модель</span>
+                  <select id="reminder-product" required></select>
+                </label>
+
+                <label class="field">
+                  <span>Дата и время</span>
+                  <input id="reminder-time" type="datetime-local" required>
+                </label>
+
+                <button class="primary-button" type="submit">Поставить напоминание</button>
+              </form>
+
+              <div id="reminder-list" class="mini-list empty-state">
+                Пока нет активных напоминаний.
+              </div>
+            </section>
+
+            <section class="card panel" id="cart-panel">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Cart</p>
+                  <h2>Корзина</h2>
+                </div>
+              </div>
+
+              <div id="cart-list" class="mini-list empty-state">
+                Корзина пока пуста.
+              </div>
+              <div class="panel-footer">
+                <span>Итого</span>
+                <strong id="cart-total">0 ₽</strong>
+              </div>
+            </section>
+
+            <section class="card panel" id="live">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Live feed</p>
+                  <h2>Лента событий</h2>
+                </div>
+              </div>
+
+              <div id="live-feed" class="mini-list empty-state">
+                Ожидание подключения к серверу.
+              </div>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-stack" class="toast-stack" aria-live="assertive"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+  </html>
+
